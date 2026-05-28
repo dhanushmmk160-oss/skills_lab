@@ -1,0 +1,42 @@
+#include <WiFi.h> // Use <ESP8266WiFi.h> if using NodeMCU ESP8266
+
+const char* ssid = "Dhanush_5G";
+const char* password = "12345678";
+
+WiFiServer server(80);
+
+const int lightPin = 2; // GPIO pin for Light
+const int fanPin = 4;   // GPIO pin for Fan
+
+void setup() {
+  pinMode(lightPin, OUTPUT);
+  pinMode(fanPin, OUTPUT);
+  digitalWrite(lightPin, HIGH); // Assuming Active Low Relay
+  digitalWrite(fanPin, HIGH);
+
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  
+  server.begin();
+  Serial.println("Server started. Access at: " + WiFi.localIP().toString());
+}
+
+void loop() {
+  WiFiClient client = server.available();
+  if (!client) return;
+
+  String request = client.readStringUntil('\r');
+  
+  if (request.indexOf("/LIGHTON") != -1) digitalWrite(lightPin, LOW);
+  if (request.indexOf("/LIGHTOFF") != -1) digitalWrite(lightPin, HIGH);
+  if (request.indexOf("/FANON") != -1) digitalWrite(fanPin, LOW);
+  if (request.indexOf("/FANOFF") != -1) digitalWrite(fanPin, HIGH);
+
+  // Web Interface
+  client.println("HTTP/1.1 200 OK\nContent-Type: text/html\n\n");
+  client.println("<h1>Home Control</h1>");
+  client.println("<a href='/LIGHTON'>Light ON</a> | <a href='/LIGHTOFF'>Light OFF</a><br>");
+  client.println("<a href='/FANON'>Fan ON</a> | <a href='/FANOFF'>Fan OFF</a>");
+  client.stop();
+}
