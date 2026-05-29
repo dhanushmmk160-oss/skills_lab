@@ -1,1 +1,6 @@
+<<<<<<< Updated upstream
 hello this is 3rd experiment ok na it is very hard to do this experiment
+=======
+hello world
+
+>>>>>>> Stashed changes
